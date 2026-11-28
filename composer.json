@@ -14,12 +14,12 @@
         "php": "^8.5",
         "ext-json": "*",
         "symfony/console": "^8.1",
-        "symfony/http-client": "^8.1.11",
+        "symfony/http-client": "^8.1.12",
         "symfony/http-foundation": "^8.1",
-        "symfony/mailer": "^8.1",
+        "symfony/mailer": "^8.1.12",
         "symfony/mime": "^8.1.10",
         "sympress/assets": "^1.2.3",
-        "sympress/kernel": "^1.1.1",
+        "sympress/kernel": "^1.1.19",
         "ext-openssl": "*"
     },
     "require-dev": {
