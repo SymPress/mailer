@@ -174,6 +174,9 @@ On uninstall, every site option in every network and every network option is
 deleted exactly when its own "Delete Settings on Uninstall" flag is on; a site's
 choice never overrides its network's choice or the other way round.
 
+Uninstalling looks for the option `sympress_mailer_settings`. If a project overrides
+the `mailer.option_name` parameter, it has to delete its own option.
+
 `WordPressSettingsRepository::getForDelivery()` provides that delivery view;
 `get()` and `save()` retain the administrative scope. Custom repositories may
 implement the optional `DeliverySettingsRepositoryInterface`; existing
