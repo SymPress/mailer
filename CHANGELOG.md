@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 where applicable.
 
+## 1.1.4 — 2026-12-23
+
+- Name the constants to define when Fluent SMTP keeps its credentials in `wp-config.php`. The import stored a `FLUENTMAIL_…` prefix that is never read, so the imported connection had no credentials.
+
 ## 1.1.3 — 2026-12-18
 
 - Update affected Symfony components in the lock file to 8.1.15. Require patched HTTP client, mail transport and MIME components.
