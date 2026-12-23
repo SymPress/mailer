@@ -23,5 +23,11 @@
         "dev": "encore dev",
         "typecheck": "tsc --noEmit",
         "watch": "encore dev --watch"
+    },
+    "overrides": {
+        "renderkid": {
+            "css-select": "7.0.0",
+            "htmlparser2": "12.0.0"
+        }
     }
 }
