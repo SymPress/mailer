@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 where applicable.
 
+## 1.1.5 — 2026-12-24
+
+- Security: on multisite, only network administrators see why a test email or connection check failed. Site administrators get a generic notice, because the reason could reveal internal hosts. Single sites are unchanged.
+
 ## 1.1.4 — 2026-12-23
 
 - Name the constants to define when Fluent SMTP keeps its credentials in `wp-config.php`. The import stored a `FLUENTMAIL_…` prefix that is never read, so the imported connection had no credentials.
