@@ -156,7 +156,9 @@ final class ConnectionImportServiceTest extends TestCase
         self::assertSame('cloudflare', $candidate->connection->provider);
         self::assertSame('account-123', $candidate->connection->tenantId);
         self::assertSame('wp_config', $candidate->connection->keyStore);
-        self::assertSame('FLUENTMAIL_CLOUDFLARE', $candidate->connection->secretPrefix);
+        // The resolver reads only SYMPRESS_MAILER_* names, so the import must not suggest another prefix.
+        self::assertSame('', $candidate->connection->secretPrefix);
+        self::assertStringContainsString('SYMPRESS_MAILER_PRIMARY_API_KEY', $candidate->description);
     }
 
     public function testSkipsEncryptedFluentSmtpSettingsWhenFluentDecryptorIsUnavailable(): void

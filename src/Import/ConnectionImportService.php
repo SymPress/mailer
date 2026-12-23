@@ -233,7 +233,12 @@ final class ConnectionImportService
         return new ConnectionImportCandidate(
             'fluent-smtp',
             'Fluent SMTP',
-            'Import the detected Fluent SMTP default connection.',
+            $connection['key_store'] === 'wp_config'
+                ? 'Import the detected Fluent SMTP default connection. Its credentials are constants in wp-config.php:'
+                    . ' define them there as SYMPRESS_MAILER_PRIMARY_USERNAME, SYMPRESS_MAILER_PRIMARY_PASSWORD,'
+                    . ' SYMPRESS_MAILER_PRIMARY_API_KEY or SYMPRESS_MAILER_PRIMARY_API_SECRET. For SMTP, also define'
+                    . ' SYMPRESS_MAILER_PRIMARY_HOST, _PORT and _ENCRYPTION.'
+                : 'Import the detected Fluent SMTP default connection.',
             ConnectionConfig::fromArray($this->withProviderDefaults($connection), 'primary'),
         );
     }
@@ -277,7 +282,6 @@ final class ConnectionImportService
             'force_from_name' => $this->bool($settings, 'force_from_name'),
             'return_path'     => $this->bool($settings, 'return_path'),
             'key_store'       => $this->fluentKeyStore($settings),
-            'secret_prefix'   => $this->fluentSecretPrefix($provider),
         ];
 
         return match ($provider) {
@@ -336,23 +340,6 @@ final class ConnectionImportService
     private function fluentKeyStore(array $settings): string
     {
         return $this->string($settings, 'key_store') === 'wp_config' ? 'wp_config' : 'option';
-    }
-
-    private function fluentSecretPrefix(string $provider): string
-    {
-        return match ($provider) {
-            'smtp' => 'FLUENTMAIL_SMTP',
-            'sendgrid' => 'FLUENTMAIL_SENDGRID',
-            'sendinblue' => 'FLUENTMAIL_SENDINBLUE',
-            'smtp2go' => 'FLUENTMAIL_SMTP2GO',
-            'pepipost' => 'FLUENTMAIL_PEPIPOST',
-            'postmark' => 'FLUENTMAIL_POSTMARK',
-            'tosend' => 'FLUENTMAIL_TOSEND',
-            'mailgun' => 'FLUENTMAIL_MAILGUN',
-            'cloudflare' => 'FLUENTMAIL_CLOUDFLARE',
-            'transmail' => 'FLUENTMAIL_TRANSMAIL',
-            default => '',
-        };
     }
 
     /**
