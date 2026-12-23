@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace SymPress\Mailer\Admin;
 
 use SymPress\Mailer\Application\TestEmailSender;
-use SymPress\Mailer\Config\DeliverySettings;
 use SymPress\Mailer\Config\SettingsRepositoryInterface;
 use SymPress\Mailer\Support\WordPressArray;
 use SymPress\Mailer\Validation\SmtpConnectionProbe;
@@ -86,13 +85,8 @@ final readonly class ToolsPage
         [$result, $reason] = $to !== '' ? $this->testEmailSender->sendWithFailureReason($to) : [null, ''];
         $status = $result?->accepted === true ? 'sent' : 'failed';
 
-        // A site admin must not see errors from inherited network settings they cannot view.
-        if ($reason !== '' && DeliverySettings::read($this->settingsRepository)->toArray() !== $this->settingsRepository->get()->toArray()) {
-            $reason = '';
-        }
-
         if (function_exists('set_transient')) {
-            if ($status === 'failed' && $reason !== '') {
+            if ($status === 'failed' && $reason !== '' && $this->canSeeFailureReason()) {
                 set_transient($this->testFailureKey(), $reason, 60);
             } else {
                 delete_transient($this->testFailureKey());
@@ -117,11 +111,17 @@ final readonly class ToolsPage
             set_transient($this->connectionCheckKey(), [
                 'healthy' => $health->healthy,
                 'checked' => ($health->context['checked'] ?? true) !== false,
-                'message' => $health->message,
+                'message' => $health->healthy || $this->canSeeFailureReason() ? $health->message : '',
             ], 60);
         }
 
         $this->redirect(self::SLUG . '-tools', ['sympress_mailer_check' => '1']);
+    }
+
+    /** On multisite the reason would let site admins map the internal network or inherited settings. */
+    private function canSeeFailureReason(): bool
+    {
+        return !is_multisite() || current_user_can('manage_network_options');
     }
 
     private function testFailureKey(): string
@@ -154,6 +154,8 @@ final readonly class ToolsPage
         } elseif (($check['healthy'] ?? false) === true) {
             /* translators: %s: the result reported by the mail server check. */
             echo '<div class="notice notice-success inline"><p>' . $this->esc(sprintf(__('Connection check passed: %s', 'sympress-mailer'), $message)) . '</p></div>';
+        } elseif ($message === '') {
+            echo '<div class="notice notice-error inline"><p>' . esc_html__('Connection check failed.', 'sympress-mailer') . '</p></div>';
         } else {
             /* translators: %s: the reason the connection check failed, e.g. a server error message. */
             echo '<div class="notice notice-error inline"><p>' . $this->esc(sprintf(__('Connection check failed: %s', 'sympress-mailer'), $message)) . '</p></div>';

@@ -33,12 +33,12 @@ final class AdminTestEmailFailureTest extends TestCase
         self::assertFalse($this->sendTestAsAdmin('test-email-inherited'));
     }
 
-    public function testSiteAdminGetsTheFailureReasonForTheSitesOwnConnection(): void
+    public function testSiteAdminGetsNoFailureReasonForTheSitesOwnConnection(): void
     {
         update_site_option(self::OPTION, self::FAILING);
         update_option(self::OPTION, self::FAILING, false);
 
-        self::assertStringContainsString('127.0.0.1:1', (string) $this->sendTestAsAdmin('test-email-own'));
+        self::assertFalse($this->sendTestAsAdmin('test-email-own'));
     }
 
     public function testNetworkAdminGetsTheFailureReasonForTheNetworkConnection(): void
@@ -49,14 +49,42 @@ final class AdminTestEmailFailureTest extends TestCase
         self::assertStringContainsString('127.0.0.1:1', (string) $this->sendTestAsAdmin('test-email-network', true));
     }
 
+    public function testSiteAdminGetsNoReasonFromTheConnectionCheck(): void
+    {
+        update_option(self::OPTION, self::FAILING, false);
+
+        self::assertSame(['healthy' => false, 'checked' => true, 'message' => ''], $this->checkConnectionAsAdmin('check-own'));
+    }
+
+    public function testNetworkAdminGetsTheReasonFromTheConnectionCheck(): void
+    {
+        update_site_option(self::OPTION, self::FAILING);
+
+        $check = $this->checkConnectionAsAdmin('check-network', true);
+
+        self::assertIsArray($check);
+        self::assertStringContainsString('127.0.0.1:1', (string) $check['message']);
+    }
+
     private function sendTestAsAdmin(string $login, bool $network = false): mixed
+    {
+        return $this->runAsAdmin($login, $network, 'sympress_mailer_send_test', 'sympress_mailer_test_failure_', static fn (ToolsPage $tools) => $tools->sendTest());
+    }
+
+    private function checkConnectionAsAdmin(string $login, bool $network = false): mixed
+    {
+        return $this->runAsAdmin($login, $network, 'sympress_mailer_check_connection', 'sympress_mailer_connection_check_', static fn (ToolsPage $tools) => $tools->checkConnection());
+    }
+
+    /** @param \Closure(ToolsPage): void $submit */
+    private function runAsAdmin(string $login, bool $network, string $action, string $transientPrefix, \Closure $submit): mixed
     {
         $id = wp_insert_user(['user_login' => $login, 'user_email' => $login . '@example.test', 'user_pass' => bin2hex(random_bytes(20)), 'role' => 'administrator']);
         self::assertIsInt($id);
         if ($network) {
             grant_super_admin($id);
         }
-        $key = 'sympress_mailer_test_failure_' . $id;
+        $key = $transientPrefix . $id;
         $repository = new WordPressSettingsRepository(self::OPTION);
         $secrets = new EnvironmentConnectionSecretResolver();
         $mailerFactory = new SymfonyMailerFactory(new DsnFactory($secrets), new ProviderApiTransportFactory($secrets));
@@ -70,11 +98,11 @@ final class AdminTestEmailFailureTest extends TestCase
             wp_set_current_user($id);
             set_current_screen('dashboard');
             self::assertSame($network, current_user_can('manage_network_options'));
-            $_POST = ['action' => 'sympress_mailer_send_test', '_sympress_scope' => $network ? 'network' : 'site', 'to' => 'recipient@example.test'];
-            $_POST['_wpnonce'] = wp_create_nonce(SettingsScope::nonce('sympress_mailer_send_test'));
+            $_POST = ['action' => $action, '_sympress_scope' => $network ? 'network' : 'site', 'to' => 'recipient@example.test'];
+            $_POST['_wpnonce'] = wp_create_nonce(SettingsScope::nonce($action));
             $_REQUEST = $_POST;
             try {
-                $tools->sendTest();
+                $submit($tools);
                 self::fail('Expected a redirect back to the Tools screen.');
             } catch (\RuntimeException $error) {
                 self::assertSame('review-redirect-intercepted', $error->getMessage());
