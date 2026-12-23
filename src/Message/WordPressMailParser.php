@@ -164,7 +164,8 @@ final class WordPressMailParser
     private function addresses($value): array
     {
         if (is_string($value)) {
-            $value = preg_split('/,(?![^<]*>)/', $value) ?: [];
+            // Skip quoted strings (including escaped quotes) and bracketed addresses.
+            $value = preg_split('/(?:"[^"\\\\]*(?:\\\\.[^"\\\\]*)*"|<[^<>]*>)(*SKIP)(*F)|,/', $value) ?: [];
         }
 
         if (!is_array($value)) {

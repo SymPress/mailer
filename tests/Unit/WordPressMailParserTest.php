@@ -38,4 +38,20 @@ final class WordPressMailParserTest extends TestCase
         self::assertSame(['/tmp/a.txt', '/tmp/b.txt'], $mail->attachments);
         self::assertSame(['value'], $mail->headers['X-Custom']);
     }
+
+    public function testKeepsCommasInsideQuotedDisplayNames(): void
+    {
+        $first = '"Lovelace, Ada" <ada@example.test>';
+        $second = '"Hopper \"Amazing\", Grace" <grace@example.test>';
+        $recipients = $first . ', ' . $second . ', ops@example.test';
+
+        $mail = (new WordPressMailParser())->parse([
+            'to' => $recipients,
+            'headers' => ['Cc: ' . $recipients, 'Reply-To: ' . $first],
+        ]);
+
+        self::assertSame([$first, $second, 'ops@example.test'], $mail->to);
+        self::assertSame($mail->to, $mail->cc);
+        self::assertSame([$first], $mail->replyTo);
+    }
 }
