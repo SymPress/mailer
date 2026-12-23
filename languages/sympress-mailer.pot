@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T23:49:20+00:00\n"
+"POT-Creation-Date: 2026-12-23T23:50:01+00:00\n"
 "Project-Id-Version: SymPress Mailer 1.1.5\n"
 "Report-Msgid-Bugs-To: https://github.com/SymPress/mailer/issues\n"
 "X-Domain: sympress-mailer\n"
@@ -361,18 +361,18 @@ msgstr ""
 
 #. translators: %s: the mail provider name, e.g. "Postmark".
 #: src/Hook/SiteHealthCheck.php:66
-msgid "Emails are routed through SymPress Mailer"
-msgstr ""
-
-#: src/Hook/SiteHealthCheck.php:66
 #, php-format
 msgid "Emails are sent with the %s connection."
 msgstr ""
 
-#: src/Hook/SiteHealthCheck.php:84
-msgid "Email"
+#: src/Hook/SiteHealthCheck.php:68
+msgid "Emails are routed through SymPress Mailer"
 msgstr ""
 
 #: src/Hook/SiteHealthCheck.php:86
+msgid "Email"
+msgstr ""
+
+#: src/Hook/SiteHealthCheck.php:88
 msgid "Open the mailer settings"
 msgstr ""
